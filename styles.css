@@ -1,0 +1,54 @@
+:root{
+  --bg:#fff7ed; --card:#ffffff; --ink:#2b2118; --muted:#7a6a5c;
+  --accent:#e85d3d; --accent-dark:#c94a2e; --soft:#ffe9dd; --line:#f0ddce;
+  --radius:20px; --shadow:0 10px 30px rgba(120,60,20,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#fff7ed,#fffdf9 40%);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+.hero{text-align:center;padding:18px 8px 8px}
+.badge{display:inline-block;background:var(--soft);color:var(--accent-dark);font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px}
+.hero h1{font-size:clamp(2.6rem,10vw,4rem);margin:14px 0 0;letter-spacing:-.02em}
+.tagline{font-weight:800;color:var(--accent);margin:4px 0 10px;font-size:1.1rem}
+.hero p{color:var(--muted);line-height:1.55;max-width:34rem;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:18px}
+.card h2{margin:0 0 14px;font-size:1.15rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1.5px solid var(--line);background:#fffaf5;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid .wide{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:700}
+input,select,textarea{font:inherit;font-weight:400;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fffdfa;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+textarea{resize:vertical;line-height:1.5}
+.hint{color:var(--muted);font-size:.85rem;line-height:1.5;margin:12px 0 0}
+.mic-card{text-align:center}
+.mic-card h2{text-align:left}
+.mic-btn{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px auto 4px;width:168px;height:168px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ff8a66,var(--accent) 65%);color:#fff;font:inherit;font-weight:800;font-size:1rem;box-shadow:0 14px 34px rgba(232,93,61,.35);transition:transform .15s}
+.mic-btn:active{transform:scale(.97)}
+.mic-icon{font-size:3rem;line-height:1}
+.mic-btn.listening{animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,93,61,.45)}70%{box-shadow:0 0 0 26px rgba(232,93,61,0)}100%{box-shadow:0 0 0 0 rgba(232,93,61,0)}}
+.status{color:var(--muted);min-height:1.4em;margin:10px 0 14px}
+.status.live{color:var(--accent-dark);font-weight:700}
+.transcript-label{text-align:left}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row.between{justify-content:space-between;align-items:center;margin-top:0}
+button.primary,button.ghost{font:inherit;font-weight:800;border-radius:999px;padding:12px 20px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border:none;flex:1;min-width:180px}
+button.primary:hover{background:var(--accent-dark)}
+button.primary:disabled{opacity:.55;cursor:wait}
+button.ghost{background:#fffaf5;color:var(--ink);border:1.5px solid var(--line)}
+button.ghost.small{padding:8px 14px;font-size:.85rem}
+.label{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 4px}
+.label:first-of-type{margin-top:0}
+.answer{font-size:1.35rem;font-weight:700;line-height:1.5;background:var(--soft);border-radius:14px;padding:16px;margin:0}
+.meaning{line-height:1.6;margin:0;color:#4a3a2e}
+.history-item{border-top:1px solid var(--line);padding:12px 0}
+.history-item:first-child{border-top:none}
+.history-item .q{color:var(--muted);font-size:.9rem;margin:0 0 4px}
+.history-item .a{font-weight:700;margin:0;line-height:1.5}
+footer{color:var(--muted);font-size:.85rem;line-height:1.6;text-align:center;margin-top:24px;padding:0 12px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.card{padding:16px}}
