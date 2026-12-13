@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#fff7ed" />
+  <meta name="theme-color" content="#fff0f4" />
   <title>Sahutia — Dengar. Paham. Jawab.</title>
   <meta name="description" content="Dengarkan pertanyaan bahasa asing lewat mic, langsung dapat jawaban tertulis plus artinya dalam Bahasa Indonesia." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>" />
@@ -16,6 +16,7 @@
       <h1>Sahutia</h1>
       <p class="tagline">Dengar. Paham. Jawab.</p>
       <p>Isi konteksnya sekali, nyalakan mic saat orangnya bertanya, jawaban tertulisnya langsung muncul lengkap dengan arti Bahasa Indonesia.</p>
+      <div class="steps"><span><b>1</b> Isi konteks</span><span><b>2</b> Dia bicara</span><span><b>3</b> Jawaban muncul</span></div>
     </header>
 
     <section class="card" aria-labelledby="konteks-title">
@@ -55,6 +56,7 @@
         <span class="mic-icon" aria-hidden="true">🎙️</span>
         <span id="micLabel">Mulai dengarkan</span>
       </button>
+      <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <p id="micStatus" class="status" role="status">Mic belum menyala. Izinkan akses mic saat browser bertanya ya.</p>
       <label class="transcript-label">Pertanyaan yang terdengar
         <textarea id="transcript" rows="3" placeholder="Teks pertanyaan bahasa asingnya muncul di sini…"></textarea>
