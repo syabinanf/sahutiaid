@@ -78,10 +78,9 @@ async function askGroq(prompt, audio, languageCode) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+      model: process.env.GROQ_MODEL || 'qwen/qwen3.8-27b',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.5,
-      reasoning_effort: 'low',
       max_completion_tokens: 400,
       response_format: { type: 'json_object' },
     }),
