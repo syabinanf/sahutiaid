@@ -28,29 +28,12 @@ function clip(value, max) {
 
 function buildPrompt(d) {
   return [
-    'Kamu adalah Sahutia, asisten komunikasi untuk pengguna Indonesia yang sedang berbicara dengan orang berbahasa asing.',
-    'Pengguna mendengarkan pertanyaan lewat mikrofon; teks pertanyaan hasil transkripsi bisa mengandung kesalahan dengar, jadi tafsirkan maksud yang paling masuk akal dari konteks.',
-    '',
-    'Konteks percakapan:',
-    `- Lawan bicara: ${d.who || '(tidak disebutkan)'}`,
-    `- Bagian/jabatan lawan bicara: ${d.role || '(tidak disebutkan)'}`,
-    `- Topik bahasan: ${d.topic || '(tidak disebutkan)'}`,
-    `- Bahasa lawan bicara: ${d.language}`,
-    `- Gaya jawaban yang diminta: ${d.tone}`,
-    d.intent ? `- Yang ingin disampaikan pengguna (Bahasa Indonesia): ${d.intent}` : '- Pengguna tidak memberi instruksi isi; buat jawaban yang wajar, aman, dan membantu kelanjutan percakapan. Jangan mengarang fakta pribadi, harga, janji, atau komitmen yang tidak ada di konteks — bila perlu, jawab dengan meminta detail atau menyatakan akan mengecek dulu.',
-    '',
-    ...(d.history?.length ? ['Riwayat percakapan sesi ini (pertanyaan -> jawabanmu):', ...d.history.map((h) => `- ${h.q} -> ${h.a}`), ''] : []),
-    `Pertanyaan lawan bicara (transkripsi): """${d.question}"""`,
-    '',
-    'Balas HANYA dengan JSON valid, tanpa markdown, dengan field:',
-    '{',
-    '  "transcript": "transkrip persis pertanyaan lawan bicara dalam bahasa aslinya",',
-    '  "questionMeaningId": "arti pertanyaan itu dalam Bahasa Indonesia sederhana",',
-    `  "answer": "jawaban tertulis siap baca/kirim dalam bahasa ${d.language}, gaya ${d.tone}, natural seperti manusia, 1-4 kalimat",`,
-    '  "answerMeaningId": "arti jawaban itu dalam Bahasa Indonesia sederhana",',
-    `  "shortAnswer": "versi sangat singkat dari jawaban dalam bahasa ${d.language}, satu kalimat",`,
-    '  "pronunciation": "cara baca kasar jawaban utama dengan ejaan Indonesia, hanya bila membantu; kosongkan bila bahasa target Inggris sederhana"',
-    '}',
+    'Sahutia: bantu pengguna Indonesia menjawab lawan bicara berbahasa asing. Transkripsi bisa salah dengar; tafsirkan maksud paling masuk akal.',
+    `Lawan bicara: ${d.who || '-'} (${d.role || '-'}). Topik: ${d.topic || '-'}. Bahasa: ${d.language}. Gaya: ${d.tone}.`,
+    d.intent ? `Isi yang ingin disampaikan: ${d.intent}` : 'Tanpa instruksi isi: jawab wajar dan aman, jangan mengarang fakta/harga/janji; bila perlu minta detail atau bilang akan mengecek.',
+    ...(d.history?.length ? ['Riwayat: ' + d.history.map((h) => h.q + ' -> ' + h.a).join(' | ')] : []),
+    `Pertanyaan: """${d.question}"""`,
+    'Balas HANYA JSON valid: {"transcript":"transkrip persis","questionMeaningId":"arti pertanyaan (Indonesia sederhana)","answer":"jawaban siap kirim, natural, 1-2 kalimat","answerMeaningId":"arti jawaban (Indonesia sederhana)","shortAnswer":"versi 1 kalimat sangat singkat","pronunciation":""}',
   ].join('\n');
 }
 
@@ -99,7 +82,7 @@ async function askGroq(prompt, audio, languageCode) {
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.5,
       reasoning_effort: 'low',
-      max_completion_tokens: 900,
+      max_completion_tokens: 400,
       response_format: { type: 'json_object' },
     }),
   });
