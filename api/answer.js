@@ -3,9 +3,10 @@
 // ready-to-send written answer, using the conversation context the user set.
 //
 // AI provider, in order:
-//   1. GEMINI_API_KEY env var  -> Google Gemini (free tier key from AI Studio)
-//   2. Vercel AI Gateway via the deployment OIDC token (no key to manage)
-//   3. AI_GATEWAY_API_KEY env var -> Vercel AI Gateway
+//   1. OPENAI_API_KEY env var  -> OpenAI (ChatGPT models, paid API)
+//   2. GROQ_API_KEY env var    -> Groq (free tier)
+//   3. GEMINI_API_KEY env var  -> Google Gemini (free tier key from AI Studio)
+//   4. AI_GATEWAY_API_KEY env var -> Vercel AI Gateway
 // No conversation content is logged or stored server-side.
 
 const MAX = { question: 2000, who: 200, role: 200, topic: 500, intent: 1000, language: 60, tone: 60 };
@@ -95,6 +96,50 @@ async function askGroq(prompt, audio, languageCode) {
   return text;
 }
 
+// OpenAI (ChatGPT) path: gpt-transcribe for recorded question + chat model for answer.
+async function askOpenAI(prompt, audio, languageCode) {
+  const key = process.env.OPENAI_API_KEY;
+  let transcript = '';
+  if (audio) {
+    const form = new FormData();
+    const bytes = Buffer.from(audio.base64, 'base64');
+    const ext = audio.mimeType.includes('mp4') ? 'm4a' : audio.mimeType.includes('ogg') ? 'ogg' : 'webm';
+    form.append('file', new Blob([bytes], { type: audio.mimeType }), 'question.' + ext);
+    form.append('model', process.env.OPENAI_STT_MODEL || 'gpt-transcribe');
+    form.append('response_format', 'json');
+    if (languageCode) form.append('language', String(languageCode).slice(0, 2));
+    const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}` },
+      body: form,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error('openai_stt_' + res.status + (data?.error?.code ? ':' + data.error.code : ''));
+    transcript = String(data.text || '').trim();
+    if (!transcript) throw new Error('openai_stt_empty');
+    prompt = prompt.replace('(dengarkan rekaman audio terlampir; itu pertanyaan lawan bicara)', transcript);
+  }
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.5,
+      max_completion_tokens: 400,
+      response_format: { type: 'json_object' },
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error('openai_' + res.status + (data?.error?.code ? ':' + data.error.code : ''));
+  const text = data?.choices?.[0]?.message?.content || '';
+  if (transcript) {
+    const parsed = parseJson(text);
+    if (parsed && !parsed.transcript) return JSON.stringify({ ...parsed, transcript });
+  }
+  return text;
+}
+
 async function askGemini(prompt, audio) {
   const key = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
@@ -173,6 +218,7 @@ export default async function handler(req, res) {
   let lastError = null;
   const errors = [];
   const attempts = [];
+  if (process.env.OPENAI_API_KEY) attempts.push(() => askOpenAI(prompt, audio, body.languageCode));
   if (process.env.GROQ_API_KEY) attempts.push(() => askGroq(prompt, audio, body.languageCode));
   if (process.env.GEMINI_API_KEY) attempts.push(() => askGemini(prompt, audio));
   if (!audio && process.env.AI_GATEWAY_API_KEY) attempts.push(() => askGateway(prompt, oidcToken));
@@ -187,10 +233,10 @@ export default async function handler(req, res) {
   }
   const parsed = parseJson(text);
   if (!parsed || !parsed.answer) {
-    const noProvider = !process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY && !process.env.AI_GATEWAY_API_KEY && !oidcToken && !process.env.VERCEL_OIDC_TOKEN;
+    const noProvider = !process.env.OPENAI_API_KEY && !process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY && !process.env.AI_GATEWAY_API_KEY && !oidcToken && !process.env.VERCEL_OIDC_TOKEN;
     res.status(502).json({
-      error: audio && !process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY
-        ? 'Mode rekaman mic butuh GROQ_API_KEY atau GEMINI_API_KEY gratis di Environment Variables Vercel supaya AI bisa mendengar rekamannya. Tambahkan lalu redeploy, atau ketik pertanyaannya manual.'
+      error: audio && !process.env.OPENAI_API_KEY && !process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY
+        ? 'Mode rekaman mic butuh OPENAI_API_KEY, GROQ_API_KEY, atau GEMINI_API_KEY di Environment Variables Vercel supaya AI bisa mendengar rekamannya. Tambahkan lalu redeploy, atau ketik pertanyaannya manual.'
         : noProvider
         ? 'AI-nya belum tersambung. Tambahkan GEMINI_API_KEY gratis di Environment Variables Vercel, lalu redeploy.'
         : 'AI lagi tidak bisa menjawab (' + (errors.join(', ') || lastError?.message || 'respons kosong') + '). Coba lagi sebentar, atau cek kuota/kredit AI di Vercel.',
