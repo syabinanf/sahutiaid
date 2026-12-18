@@ -36,6 +36,8 @@ const PRESETS = [
 const CONTEXT_KEY = 'sahutia-context';
 const HISTORY_KEY = 'sahutia-history';
 const FIELDS = ['who', 'role', 'topic', 'language', 'tone', 'intent'];
+let contextText = '';
+let contextImages = [];
 
 function initLanguages() {
   const sel = $('language');
@@ -66,6 +68,39 @@ function initPresets() {
     if (i === PRESETS.length - 1) btn.classList.add('active');
     box.appendChild(btn);
   });
+}
+
+
+async function handleContextFiles(files) {
+  const status = $('contextFileStatus');
+  contextText = ''; contextImages = [];
+  const names = [];
+  for (const file of [...files].slice(0, 4)) {
+    names.push(file.name);
+    try {
+      if (file.type === 'application/pdf') {
+        if (!window.pdfjsLib) throw new Error('pdfjs belum siap');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let text = '';
+        for (let i = 1; i <= Math.min(pdf.numPages, 10); i++) {
+          const page = await pdf.getPage(i);
+          const tc = await page.getTextContent();
+          text += tc.items.map((it) => it.str).join(' ') + '\n';
+        }
+        contextText += `\n[PDF: ${file.name}]\n` + text.slice(0, 6000);
+      } else if (file.type.startsWith('image/')) {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+        canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        contextImages.push({ mimeType: 'image/jpeg', base64: canvas.toDataURL('image/jpeg', 0.82).split(',')[1] });
+      }
+    } catch (e) { names.push('(gagal dibaca: ' + file.name + ')'); }
+  }
+  status.textContent = names.length ? 'Konteks file aktif: ' + names.join(', ') : 'Bisa upload foto atau PDF sebagai konteks.';
 }
 
 function saveContext() {
@@ -281,6 +316,8 @@ async function makeAnswer() {
         topic: $('topic').value.trim(),
         tone: $('tone').value,
         intent: $('intent').value.trim(),
+        contextText: contextText.slice(0, 8000),
+        contextImages: contextImages.slice(0, 2),
         audio: recordedAudio || undefined,
         history: loadHistory().slice(0, 6).reverse(),
       }),
@@ -343,6 +380,7 @@ function addHistory(q, a) {
 
 // --- Wire up ---
 initLanguages();
+$('contextFile').addEventListener('change', (e) => handleContextFiles(e.target.files));
 initPresets();
 restoreContext();
 renderHistory();

@@ -46,7 +46,11 @@
         <label class="wide">Yang mau kamu sampaikan (opsional, Bahasa Indonesia aja)
           <textarea id="intent" rows="2" placeholder="Contoh: bilang aku bisa mulai minggu depan, harganya $300, minta detail proyeknya"></textarea>
         </label>
+        <label class="wide">Konteks dari foto / PDF (opsional)
+          <input id="contextFile" type="file" accept="image/*,application/pdf" multiple />
+        </label>
       </div>
+      <p class="hint" id="contextFileStatus">Bisa upload foto (mis. screenshot chat, CV, menu) atau PDF (mis. brief, kontrak). Isinya dipakai AI sebagai konteks jawaban.</p>
       <p class="hint">Konteks ini tersimpan di HP/browser kamu, jadi besok tinggal buka dan pakai lagi.</p>
     </section>
 
@@ -104,6 +108,7 @@
       <p>Tips: pakai Chrome atau Safari terbaru dan bicara dekat mic. Jawaban dibuat AI — cek dulu sebelum kirim untuk hal penting seperti harga, janji, atau data pribadi.</p>
     </footer>
   </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>
